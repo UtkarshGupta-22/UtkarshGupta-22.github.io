@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utkarsh Gupta — Edge-AI Hardware, Generative Retrieval &amp; Data Systems</title>
+  <meta name="description" content="Engineering & Research Dossier of Utkarsh Gupta (utkarshgupta.me). Patented Edge-AI Hardware (NeuroBin), Generative AI & RAG Pipelines, and Population-Scale Data Intelligence." />
+  <meta name="theme-color" content="#F6F4EF" />
+
+  <!-- Editorial & Technical Typography: Newsreader, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#F6F4EF',
+            ivory: '#FFFFFF',
+            stoneborder: '#E0DBD1',
+            obsidian: '#141517',
+            graphite: '#4A4E54',
+            terracotta: '#C84B31',
+            forest: '#1B4332',
+            ochre: '#B47B2B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --canvas: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE6;
+      --border: #E0DBD1;
+      --border-strong: #CBC3B5;
+      --ink-primary: #141517;
+      --ink-secondary: #4A4E54;
+      --accent-terracotta: #C84B31;
+      --accent-forest: #1B4332;
+      --accent-ochre: #B47B2B;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Swiss Architectural Grid Overlay */
+    .architectural-grid {
+      background-size: 64px 64px;
+      background-image:
+        linear-gradient(to right, rgba(20, 21, 23, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 21, 23, 0.032) 1px, transparent 1px);
+    }
+
+    /* Tactile Editorial Card Surface */
+    .dossier-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px -4px rgba(20, 21, 23, 0.05), 0 1px 2px rgba(20, 21, 23, 0.03);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .dossier-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 12px 28px -12px rgba(20, 21, 23, 0.11);
+    }
+
+    /* Sticky Masthead */
+    .editorial-masthead {
+      background-color: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Editorial Hairline Rule */
+    .hairline-rule {
+      border-color: var(--border);
+    }
+
+    /* Active Navigation Pill */
+    .nav-item.active {
+      color: var(--accent-terracotta);
+      font-weight: 600;
+    }
+
+    /* Interactive Project Sub-tabs */
+    .tab-btn {
+      border-bottom: 2px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .tab-btn.active {
+      color: var(--accent-terracotta);
+      border-bottom-color: var(--accent-terracotta);
+      font-weight: 600;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CFC8BC;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5ACA0;
+    }
+
+    /* Drawer / Modal Transition */
+    .drawer-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .drawer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-overlay.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    /* Toast Notification */
+    #toast-banner {
+      transform: translateY(130%);
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #toast-banner.visible {
+      transform: translateY(0);
+    }
+
+    /* Print / Dossier Export Styles */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #141517 !important;
+        font-size: 10.5pt !important;
+      }
+      header, .no-print, #architecture-drawer, #toast-banner {
+        display: none !important;
+      }
+      .dossier-card {
+        box-shadow: none !important;
+        border: 1px solid #D4CFC7 !important;
+        break-inside: avoid;
+      }
+      section {
+        padding-top: 14pt !important;
+        padding-bottom: 14pt !important;
+      }
+    }
+  </style>
+</head>
+<body class="architectural-grid selection:bg-[#C84B31]/15 selection:text-[#C84B31]">
+
+  <!-- TOP EDITORIAL MASTHEAD -->
+  <header class="editorial-masthead sticky top-0 z-40 w-full">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-8">
+      <!-- Left Identity Monogram & Domain -->
+      <a href="#top" class="group flex items-center gap-3 focus:outline-none">
+        <div class="flex h-9 w-9 items-center justify-center rounded-md border border-[#141517] bg-[#141517] font-serif text-base font-medium tracking-tight text-[#F6F4EF] transition group-hover:bg-[#C84B31] group-hover:border-[#C84B31]">
+          UG
+        </div>
+        <div class="leading-tight">
+          <div class="font-serif text-base font-semibold tracking-tight text-[#141517]">Utkarsh Gupta</div>
+          <div class="font-mono text-[11px] text-[#4A4E54]">utkarshgupta.me • Engineering Dossier</div>
+        </div>
+      </a>
+
+      <!-- Center Section Index Navigation -->
+      <nav class="hidden items-center gap-6 text-xs font-medium tracking-wide text-[#4A4E54] lg:flex" aria-label="Dossier Sections">
+        <a href="#systems" class="nav-item transition hover:text-[#141517]"><span class="font-mono text-[#C84B31]">01</span> Systems</a>
+        <a href="#honors" class="nav-item transition hover:text-[#141517]"><span class="font-mono text-[#C84B31]">02</span> Honors &amp; Arenas</a>
+        <a href="#matrix" class="nav-item transition hover:text-[#141517]"><span class="font-mono text-[#C84B31]">03</span> Tech Matrix</a>
+        <a href="#credentials" class="nav-item transition hover:text-[#141517]"><span class="font-mono text-[#C84B31]">04</span> Credentials &amp; Patent</a>
+        <a href="#contact" class="nav-item transition hover:text-[#141517]"><span class="font-mono text-[#C84B31]">05</span> Contact</a>
+      </nav>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="copy-dossier-btn" type="button"
+                class="hidden items-center gap-1.5 rounded-md border border-[#E0DBD1] bg-white px-3 py-2 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517] sm:inline-flex">
+          <svg class="h-3.5 w-3.5 text-[#C84B31]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          <span>Copy Contact</span>
+        </button>
+
+        <button id="export-print-btn" type="button"
+                class="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-3.5 py-2 font-mono text-xs font-medium text-[#F6F4EF] transition hover:bg-[#C84B31]">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span>Export Dossier</span>
+        </button>
+
+        <!-- Mobile Menu Trigger -->
+        <button id="mobile-nav-toggle" type="button" aria-label="Toggle Navigation"
+                class="rounded-md border border-[#E0DBD1] bg-white p-2 text-[#141517] lg:hidden">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav-menu" class="hidden border-t border-[#E0DBD1] bg-[#F6F4EF] px-4 py-4 lg:hidden">
+      <div class="flex flex-col space-y-2.5 font-mono text-xs text-[#141517]">
+        <a href="#systems" class="mobile-link py-1"><span class="text-[#C84B31]">01 /</span> Selected Systems &amp; Case Studies</a>
+        <a href="#honors" class="mobile-link py-1"><span class="text-[#C84B31]">02 /</span> Honors, Competitions &amp; Global Arenas</a>
+        <a href="#matrix" class="mobile-link py-1"><span class="text-[#C84B31]">03 /</span> Complete Technical Matrix</a>
+        <a href="#credentials" class="mobile-link py-1"><span class="text-[#C84B31]">04 /</span> Patent, Certifications &amp; Education</a>
+        <a href="#contact" class="mobile-link py-1"><span class="text-[#C84B31]">05 /</span> Evaluator Contact &amp; Links</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-6xl px-4 sm:px-8">
+
+    <!-- 1. HERO & EXECUTIVE DOSSIER HEADER -->
+    <section class="pt-10 pb-14 sm:pt-16 sm:pb-20">
+      <!-- Archival Metadata Strip -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#E0DBD1] pb-4 font-mono text-xs text-[#4A4E54]">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 rounded bg-[#1B4332]/10 px-2.5 py-1 font-semibold text-[#1B4332]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#1B4332]"></span>
+            DOSSIER EDITION 2026–2027
+          </span>
+          <span>KANPUR &amp; VARANASI, INDIA</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span>B.TECH CSE (DATA SCIENCE) • CLASS OF 2027</span>
+        </div>
+      </div>
+
+      <!-- Main Editorial Hero Grid -->
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div class="lg:col-span-8">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-[#C84B31]">
+            Utkarsh Gupta — AI, Data &amp; Embedded Systems Engineer
+          </p>
+
+          <h1 class="mt-3 font-serif text-3xl font-medium leading-[1.15] tracking-tight text-[#141517] sm:text-5xl lg:text-[3.35rem]">
+            Building Edge-AI Hardware, Generative Retrieval Systems &amp; Population-Scale Data Intelligence.
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-[#4A4E54] sm:text-[17px]">
+            Final-year <strong class="font-semibold text-[#141517]">B.Tech. Computer Science &amp; Engineering (Data Science)</strong> undergraduate at <strong class="font-semibold text-[#141517]">Pranveer Singh Institute of Technology (PSIT), Kanpur</strong> (2023–2027, <span class="font-mono text-sm font-semibold text-[#141517]">76.65%</span> aggregate through 6th semester). Indian Patent Publisher (<em class="font-serif">AI-Based Waste Segregation System</em>), 2× National Hackathon Winner, UN Millennium Fellow, and <span class="font-mono text-sm font-semibold text-[#141517]">500+</span> DSA problem solver.
+          </p>
+
+          <!-- Direct Action Bar -->
+          <div class="mt-7 flex flex-wrap items-center gap-2.5 no-print">
+            <a href="mailto:utkarshg646@gmail.com"
+               class="inline-flex items-center gap-2 rounded-md bg-[#C84B31] px-4 py-2.5 font-mono text-xs font-semibold text-white transition hover:bg-[#b03e26]">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              <span>utkarshg646@gmail.com</span>
+            </a>
+
+            <a href="tel:+917651870164"
+               class="inline-flex items-center gap-2 rounded-md border border-[#E0DBD1] bg-white px-3.5 py-2.5 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517]">
+              <span>+91-76518-70164</span>
+            </a>
+
+            <a href="https://github.com/utkarshgupta-22" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 rounded-md border border-[#E0DBD1] bg-white px-3.5 py-2.5 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517]">
+              <span>GitHub</span>
+              <span class="text-[#4A4E54]">↗</span>
+            </a>
+
+            <a href="https://linkedin.com/in/utkarsh-gupta-profile" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 rounded-md border border-[#E0DBD1] bg-white px-3.5 py-2.5 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517]">
+              <span>LinkedIn</span>
+              <span class="text-[#4A4E54]">↗</span>
+            </a>
+
+            <a href="https://leetcode.com/u/utkarshgupta-22" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 rounded-md border border-[#E0DBD1] bg-white px-3.5 py-2.5 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517]">
+              <span>LeetCode</span>
+              <span class="text-[#4A4E54]">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Evaluator Quick-Summary Index Box -->
+        <aside class="dossier-card rounded-lg p-5 lg:col-span-4">
+          <div class="flex items-center justify-between border-b border-[#E0DBD1] pb-3">
+            <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4A4E54]">Evaluator Snapshot</span>
+            <span class="rounded bg-[#B47B2B]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B47B2B]">Verified Record</span>
+          </div>
+
+          <dl class="mt-3.5 space-y-3 text-xs">
+            <div class="flex justify-between gap-2 border-b border-[#E0DBD1]/60 pb-2.5">
+              <dt class="font-mono text-[#4A4E54]">Primary Focus</dt>
+              <dd class="text-right font-semibold text-[#141517]">Edge-AI, GenAI/RAG, Data Systems</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-[#E0DBD1]/60 pb-2.5">
+              <dt class="font-mono text-[#4A4E54]">Intellectual Property</dt>
+              <dd class="text-right font-semibold text-[#C84B31]">Indian Patent Published (2026)</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-[#E0DBD1]/60 pb-2.5">
+              <dt class="font-mono text-[#4A4E54]">National Wins</dt>
+              <dd class="text-right font-semibold text-[#141517]">1st @ IIFM Bhopal &amp; IIM Raipur</dd>
+            </div>
+            <div class="flex justify-between gap-2 border-b border-[#E0DBD1]/60 pb-2.5">
+              <dt class="font-mono text-[#4A4E54]">Global Fellowships</dt>
+              <dd class="text-right font-semibold text-[#1B4332]">UN Millennium &amp; Aspire '26</dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="font-mono text-[#4A4E54]">Official Domain</dt>
+              <dd class="text-right font-mono font-semibold text-[#141517]">utkarshgupta.me</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <!-- Key Impact Strip (4 Editorial Stat Blocks) -->
+      <div class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="dossier-card rounded-lg p-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[#4A4E54]">Intellectual Property</span>
+            <span class="h-2 w-2 rounded-full bg-[#C84B31]"></span>
+          </div>
+          <div class="mt-2 font-serif text-3xl font-semibold text-[#141517]">01 Patent Published</div>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#4A4E54]">
+            Indian Patent Office Journal (2026) — AI-Based Waste Segregation System
+          </p>
+        </div>
+
+        <div class="dossier-card rounded-lg p-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[#4A4E54]">Embedded Vision</span>
+            <span class="h-2 w-2 rounded-full bg-[#1B4332]"></span>
+          </div>
+          <div class="mt-2 font-serif text-3xl font-semibold text-[#141517]">93.56% Edge Accuracy</div>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#4A4E54]">
+            Raspberry Pi + YOLO / TensorFlow real-time on-device inference
+          </p>
+        </div>
+
+        <div class="dossier-card rounded-lg p-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[#4A4E54]">Data Engineering</span>
+            <span class="h-2 w-2 rounded-full bg-[#B47B2B]"></span>
+          </div>
+          <div class="mt-2 font-serif text-3xl font-semibold text-[#141517]">148K+ Records Modeled</div>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#4A4E54]">
+            End-to-end SQL, Power BI &amp; statistical risk analytics pipelines
+          </p>
+        </div>
+
+        <div class="dossier-card rounded-lg p-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[#4A4E54]">Algorithmic Rigor</span>
+            <span class="h-2 w-2 rounded-full bg-[#141517]"></span>
+          </div>
+          <div class="mt-2 font-serif text-3xl font-semibold text-[#141517]">500+ DSA Solved</div>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#4A4E54]">
+            LeetCode, GeeksforGeeks &amp; HackerRank quantitative problem solving
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SECTION 01 — SELECTED SYSTEMS & ENGINEERING CASE STUDIES -->
+    <section id="systems" class="border-t border-[#E0DBD1] py-14 sm:py-20">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <div class="font-mono text-xs font-semibold uppercase tracking-widest text-[#C84B31]">
+            01 / SELECTED SYSTEMS
+          </div>
+          <h2 class="mt-2 font-serif text-3xl font-medium tracking-tight text-[#141517] sm:text-4xl">
+            In-Depth Engineering &amp; Data Systems
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#4A4E54]">
+            Architectural case studies spanning edge computer vision hardware, retrieval-augmented generation, custom population risk indices, and high-volume BI modeling. Toggle tabs inside each dossier or open the full technical schematic.
+          </p>
+        </div>
+
+        <!-- Domain Filter Pills -->
+        <div class="no-print flex flex-wrap gap-1.5" role="tablist" aria-label="Filter Projects">
+          <button type="button" data-proj-cat="all"
+                  class="proj-filter-btn active rounded-md bg-[#141517] px-3 py-1.5 font-mono text-xs font-medium text-[#F6F4EF] transition">
+            All Systems (5)
+          </button>
+          <button type="button" data-proj-cat="hardware-ai"
+                  class="proj-filter-btn rounded-md border border-[#E0DBD1] bg-white px-3 py-1.5 font-mono text-xs font-medium text-[#4A4E54] transition hover:border-[#141517]">
+            Hardware &amp; Edge AI
+          </button>
+          <button type="button" data-proj-cat="genai"
+                  class="proj-filter-btn rounded-md border border-[#E0DBD1] bg-white px-3 py-1.5 font-mono text-xs font-medium text-[#4A4E54] transition hover:border-[#141517]">
+            GenAI &amp; RAG
+          </button>
+          <button type="button" data-proj-cat="data-bi"
+                  class="proj-filter-btn rounded-md border border-[#E0DBD1] bg-white px-3 py-1.5 font-mono text-xs font-medium text-[#4A4E54] transition hover:border-[#141517]">
+            Data &amp; BI
+          </button>
+        </div>
+      </div>
+
+      <!-- Case Study Cards Container -->
+      <div id="systems-container" class="mt-8 space-y-6">
+        <!-- Rendered dynamically with interactive sub-tabs (Problem / Architecture / Engineering Depth & Formulas / Outcomes) -->
+      </div>
+    </section>
+
+    <!-- 3. SECTION 02 — HONORS, COMPETITIONS & GLOBAL ARENAS -->
+    <section id="honors" class="border-t border-[#E0DBD1] py-14 sm:py-20">
+      <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div>
+          <div class="font-mono text-xs font-semibold uppercase tracking-widest text-[#C84B31]">
+            02 / HONORS &amp; ARENAS
+          </div>
+          <h2 class="mt-2 font-serif text-3xl font-medium tracking-tight text-[#141517] sm:text-4xl">
+            Competitions, Fellowships &amp; Global Showcases
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#4A4E54]">
+            Complete, verified competitive and leadership record across IITs, IIMs, T-Hub, Bharat Mandapam, IEEE YESIST12, UN Academic Impact, and international innovation forums.
+          </p>
+        </div>
+
+        <!-- Filterable Honors Archive Controls -->
+        <div class="no-print flex flex-wrap gap-1.5" role="tablist" aria-label="Filter Honors Archive">
+          <button type="button" data-honor-cat="all"
+                  class="honor-filter-btn active rounded-md bg-[#C84B31] px-3 py-1.5 font-mono text-xs font-medium text-white transition">
+            All (28)
+          </button>
+          <button type="button" data-honor-cat="winners"
+                  class="honor-filter-btn rounded-md border border-[#E0DBD1] bg-white px-3 py-1.5 font-mono text-xs font-medium text-[#4A4E54] transition hover:border-[#141517]">
+            Winners &amp; Podiums
+          </button>
+          <button type="button" data-honor-cat="finalists"
+                  class="honor-filter-btn rounded-md border border-[#E0DBD1] bg-white px-3 py-1.5 font-mono text-xs font-medium text-[#4A4E54] transition hover:border-[#141517]">
+            National &amp; Global Finalists
+          </button>
+          <button type="button" data-honor-cat="showcases"
+                  class="honor-filter-btn rounded-md border border-[#E0DBD1] bg-white px-3 py-1.5 font-mono text-xs font-medium text-[#4A4E54] transition hover:border-[#141517]">
+            National Showcases &amp; Hackathons
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Input for Rapid Evaluator Verification -->
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between no-print">
+        <div class="relative w-full sm:max-w-sm">
+          <input id="honor-search" type="text" placeholder="Filter by IIT, IIM, Boeing, IEEE, Hult, Patent..."
+                 class="w-full rounded-md border border-[#E0DBD1] bg-white py-2 pl-9 pr-3 font-mono text-xs text-[#141517] placeholder-[#4A4E54]/70 focus:border-[#C84B31] focus:outline-none" />
+          <svg class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#4A4E54]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+          </svg>
+        </div>
+        <div id="honor-count-label" class="font-mono text-xs text-[#4A4E54]">
+          Showing 28 verified entries
+        </div>
+      </div>
+
+      <!-- Honors Ledger Grid -->
+      <div id="honors-ledger" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 4. SECTION 03 — COMPLETE TECHNICAL ARCHITECTURE MATRIX -->
+    <section id="matrix" class="border-t border-[#E0DBD1] py-14 sm:py-20">
+      <div>
+        <div class="font-mono text-xs font-semibold uppercase tracking-widest text-[#C84B31]">
+          03 / TECHNICAL ARCHITECTURE
+        </div>
+        <h2 class="mt-2 font-serif text-3xl font-medium tracking-tight text-[#141517] sm:text-4xl">
+          Complete Technical Matrix
+        </h2>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#4A4E54]">
+          Full-stack engineering taxonomy across core computer science, deep learning, retrieval-augmented generation, statistical data pipelines, BI modeling, and embedded hardware.
+        </p>
+      </div>
+
+      <!-- 6 Architectural Domains -->
+      <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <!-- Domain 1 -->
+        <div class="dossier-card rounded-lg p-6">
+          <div class="flex items-center justify-between border-b border-[#E0DBD1] pb-3">
+            <span class="font-mono text-xs font-bold text-[#C84B31]">03.1</span>
+            <span class="font-mono text-[11px] text-[#4A4E54]">FOUNDATIONS</span>
+          </div>
+          <h3 class="mt-3 font-serif text-xl font-medium text-[#141517]">Programming &amp; Core CS</h3>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Python</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">C++</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">SQL</span>
+            <span class="rounded border border-[#C84B31]/30 bg-[#C84B31]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#C84B31]">DSA (500+ LeetCode, GFG, HackerRank)</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Object-Oriented Programming (OOP)</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">DBMS</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Operating Systems</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Computer Networks</span>
+          </div>
+        </div>
+
+        <!-- Domain 2 -->
+        <div class="dossier-card rounded-lg p-6">
+          <div class="flex items-center justify-between border-b border-[#E0DBD1] pb-3">
+            <span class="font-mono text-xs font-bold text-[#1B4332]">03.2</span>
+            <span class="font-mono text-[11px] text-[#4A4E54]">PERCEPTION &amp; ML</span>
+          </div>
+          <h3 class="mt-3 font-serif text-xl font-medium text-[#141517]">AI, Deep Learning &amp; Computer Vision</h3>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">TensorFlow</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Keras</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">PyTorch</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Scikit-learn</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">OpenCV</span>
+            <span class="rounded border border-[#1B4332]/30 bg-[#1B4332]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#1B4332]">YOLO</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Computer Vision</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Model Evaluation</span>
+            <span class="rounded border border-[#1B4332]/30 bg-[#1B4332]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#1B4332]">Edge Inference</span>
+          </div>
+        </div>
+
+        <!-- Domain 3 -->
+        <div class="dossier-card rounded-lg p-6">
+          <div class="flex items-center justify-between border-b border-[#E0DBD1] pb-3">
+            <span class="font-mono text-xs font-bold text-[#B47B2B]">03.3</span>
+            <span class="font-mono text-[11px] text-[#4A4E54]">LANGUAGE &amp; RETRIEVAL</span>
+          </div>
+          <h3 class="mt-3 font-serif text-xl font-medium text-[#141517]">Generative AI &amp; RAG Systems</h3>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">LangChain</span>
+            <span class="rounded border border-[#B47B2B]/30 bg-[#B47B2B]/15 px-2.5 py-1 font-mono text-xs font-semibold text-[#8A5A19]">Retrieval-Augmented Generation (RAG)</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Mistral AI</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">OpenAI Whisper</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">ChromaDB</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Vector Embeddings</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Semantic Search</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Prompt Engineering</span>
+          </div>
+        </div>
+
+        <!-- Domain 4 -->
+        <div class="dossier-card rounded-lg p-6">
+          <div class="flex items-center justify-between border-b border-[#E0DBD1] pb-3">
+            <span class="font-mono text-xs font-bold text-[#1B4332]">03.4</span>
+            <span class="font-mono text-[11px] text-[#4A4E54]">PIPELINES &amp; STATISTICS</span>
+          </div>
+          <h3 class="mt-3 font-serif text-xl font-medium text-[#141517]">Data Engineering &amp; Statistical Modeling</h3>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Pandas</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">NumPy</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">PostgreSQL</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">SQLite</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">SQL (Joins, Window Functions, Subqueries, CTEs, Aggregations)</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">ETL Pipelines</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Dimensional Modeling</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">EDA</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Descriptive Statistics</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Probability</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Correlation</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Regression</span>
+            <span class="rounded border border-[#1B4332]/30 bg-[#1B4332]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#1B4332]">KPI &amp; Risk Index Design</span>
+          </div>
+        </div>
+
+        <!-- Domain 5 -->
+        <div class="dossier-card rounded-lg p-6">
+          <div class="flex items-center justify-between border-b border-[#E0DBD1] pb-3">
+            <span class="font-mono text-xs font-bold text-[#C84B31]">03.5</span>
+            <span class="font-mono text-[11px] text-[#4A4E54]">DECISION INTELLIGENCE</span>
+          </div>
+          <h3 class="mt-3 font-serif text-xl font-medium text-[#141517]">Business Intelligence &amp; Visualization</h3>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Microsoft Power BI</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Power Query</span>
+            <span class="rounded border border-[#C84B31]/30 bg-[#C84B31]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#C84B31]">DAX</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Advanced Excel (Pivot Tables, Lookup &amp; Conditional Functions)</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Streamlit</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Interactive Dashboards</span>
+          </div>
+        </div>
+
+        <!-- Domain 6 -->
+        <div class="dossier-card rounded-lg p-6">
+          <div class="flex items-center justify-between border-b border-[#E0DBD1] pb-3">
+            <span class="font-mono text-xs font-bold text-[#141517]">03.6</span>
+            <span class="font-mono text-[11px] text-[#4A4E54]">INFRASTRUCTURE &amp; IOT</span>
+          </div>
+          <h3 class="mt-3 font-serif text-xl font-medium text-[#141517]">Backend, Edge Hardware &amp; DevOps</h3>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">FastAPI</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">REST APIs</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">JSON / HTTP</span>
+            <span class="rounded border border-[#1B4332]/30 bg-[#1B4332]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#1B4332]">Raspberry Pi</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Arduino</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">ESP32</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Servo Actuation</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Linux</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Git &amp; GitHub</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">VS Code</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Google Colab</span>
+            <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-xs text-[#141517]">Jupyter Notebook</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SECTION 04 — CERTIFICATIONS, PATENT & ACADEMIC FOUNDATION -->
+    <section id="credentials" class="border-t border-[#E0DBD1] py-14 sm:py-20">
+      <div>
+        <div class="font-mono text-xs font-semibold uppercase tracking-widest text-[#C84B31]">
+          04 / CREDENTIALS &amp; EDUCATION
+        </div>
+        <h2 class="mt-2 font-serif text-3xl font-medium tracking-tight text-[#141517] sm:text-4xl">
+          Published Patent, Certifications &amp; Academic Record
+        </h2>
+      </div>
+
+      <!-- Featured Patent Callout Banner -->
+      <div class="dossier-card mt-8 rounded-lg border-l-4 border-l-[#C84B31] p-6 sm:p-7">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="rounded bg-[#C84B31] px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white">
+                Published Patent • 2026
+              </span>
+              <span class="font-mono text-xs font-medium text-[#4A4E54]">
+                Official Indian Patent Office Journal
+              </span>
+            </div>
+            <h3 class="mt-2.5 font-serif text-2xl font-medium text-[#141517]">
+              AI-Based Waste Segregation System
+            </h3>
+            <p class="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#4A4E54]">
+              Intellectual property covering autonomous edge computer vision classification of biodegradable and non-biodegradable municipal waste paired with electromechanical servo-actuated dual-compartment sorting.
+            </p>
+          </div>
+          <div class="shrink-0 font-mono text-xs text-[#141517] sm:text-right">
+            <div class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-3.5 py-2">
+              <div class="text-[10px] uppercase text-[#4A4E54]">Jurisdiction</div>
+              <div class="font-semibold">Intellectual Property India</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Layout: Certifications & Academic Record -->
+      <div class="mt-8 grid gap-8 lg:grid-cols-12">
+        <!-- Left 6 Cols: Verified Certifications -->
+        <div class="lg:col-span-6">
+          <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#4A4E54]">
+            Verified Industry Certifications (5)
+          </h3>
+
+          <div class="mt-4 space-y-3.5">
+            <div class="dossier-card rounded-lg p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-[#141517]">Oracle Certified Foundations Associate — Agentic AI</h4>
+                  <p class="mt-0.5 font-mono text-xs text-[#C84B31]">Oracle</p>
+                </div>
+                <span class="rounded bg-[#1B4332]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1B4332]">Verified</span>
+              </div>
+            </div>
+
+            <div class="dossier-card rounded-lg p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-[#141517]">PBEL Equivalent to Virtual Internship — Artificial Intelligence</h4>
+                  <p class="mt-0.5 font-mono text-xs text-[#4A4E54]">IBM India Pvt Ltd / IBMCEP • Issued July 20, 2025</p>
+                </div>
+                <span class="rounded bg-[#1B4332]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1B4332]">Verified</span>
+              </div>
+            </div>
+
+            <div class="dossier-card rounded-lg p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-[#141517]">C++ with Data Structures &amp; Algorithms</h4>
+                  <p class="mt-0.5 font-mono text-xs text-[#4A4E54]">Physics Wallah</p>
+                </div>
+                <span class="rounded bg-[#F6F4EF] border border-[#E0DBD1] px-2 py-0.5 font-mono text-[11px] text-[#4A4E54]">Core CS</span>
+              </div>
+            </div>
+
+            <div class="dossier-card rounded-lg p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-[#141517]">Data Science Certification</h4>
+                  <p class="mt-0.5 font-mono text-xs text-[#4A4E54]">CodeWithHarry</p>
+                </div>
+                <span class="rounded bg-[#F6F4EF] border border-[#E0DBD1] px-2 py-0.5 font-mono text-[11px] text-[#4A4E54]">Analytics</span>
+              </div>
+            </div>
+
+            <div class="dossier-card rounded-lg p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-bold text-[#141517]">ChatGPT Complete Guide: Midjourney, ChatGPT-4 &amp; More</h4>
+                  <p class="mt-0.5 font-mono text-xs text-[#4A4E54]">Udemy</p>
+                </div>
+                <span class="rounded bg-[#F6F4EF] border border-[#E0DBD1] px-2 py-0.5 font-mono text-[11px] text-[#4A4E54]">GenAI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 6 Cols: Academic Record -->
+        <div class="lg:col-span-6">
+          <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#4A4E54]">
+            Academic Foundation
+          </h3>
+
+          <div class="mt-4 space-y-4">
+            <div class="dossier-card rounded-lg p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-[#C84B31]">2023 – 2027</span>
+                <span class="rounded bg-[#141517] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#F6F4EF]">76.65% Aggregate</span>
+              </div>
+              <h4 class="mt-2.5 font-serif text-lg font-medium text-[#141517]">
+                B.Tech. in Computer Science &amp; Engineering (Data Science)
+              </h4>
+              <p class="mt-0.5 text-xs font-semibold text-[#4A4E54]">
+                Pranveer Singh Institute of Technology (PSIT), Kanpur • Dr. A.P.J. Abdul Kalam Technical University (AKTU)
+              </p>
+              <p class="mt-2.5 text-xs leading-relaxed text-[#4A4E54]">
+                76.65% aggregate through 6th semester. Core academic focus across Data Structures &amp; Algorithms, Machine Learning, Database Management Systems, Operating Systems, Computer Networks, and Statistical Data Modeling.
+              </p>
+            </div>
+
+            <div class="dossier-card rounded-lg p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-[#4A4E54]">2022</span>
+                <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#141517]">81.3%</span>
+              </div>
+              <h4 class="mt-2 font-serif text-lg font-medium text-[#141517]">
+                Senior Secondary (Class XII — Science Stream)
+              </h4>
+              <p class="mt-0.5 text-xs text-[#4A4E54]">
+                Kendriya Vidyalaya DLW, Varanasi (CBSE Board)
+              </p>
+            </div>
+
+            <div class="dossier-card rounded-lg p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-[#4A4E54]">2020</span>
+                <span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#141517]">86.2%</span>
+              </div>
+              <h4 class="mt-2 font-serif text-lg font-medium text-[#141517]">
+                Secondary School (Class X)
+              </h4>
+              <p class="mt-0.5 text-xs text-[#4A4E54]">
+                Kendriya Vidyalaya DLW, Varanasi (CBSE Board)
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SECTION 05 — EVALUATOR CONTACT & VERIFICATION FOOTER -->
+    <section id="contact" class="border-t border-[#E0DBD1] py-14 sm:py-20">
+      <div class="dossier-card rounded-lg p-6 sm:p-10">
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7">
+            <div class="font-mono text-xs font-semibold uppercase tracking-widest text-[#C84B31]">
+              05 / EVALUATOR CORRESPONDENCE
+            </div>
+            <h2 class="mt-2 font-serif text-3xl font-medium tracking-tight text-[#141517] sm:text-4xl">
+              Available for Fellowships, Research Grants &amp; Engineering Internships.
+            </h2>
+            <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[#4A4E54]">
+              For fellowship committees, grant reviewers, and technical hiring teams evaluating candidates for 2027 engineering roles, research collaborations, or deep-tech initiatives around <strong class="font-semibold text-[#141517]">NeuroBin</strong> and applied AI systems, reach out directly via email or phone.
+            </p>
+
+            <div class="mt-6 flex flex-wrap gap-2.5">
+              <a href="mailto:utkarshg646@gmail.com"
+                 class="inline-flex items-center gap-2 rounded-md bg-[#141517] px-4 py-2.5 font-mono text-xs font-semibold text-[#F6F4EF] transition hover:bg-[#C84B31]">
+                <span>Email: utkarshg646@gmail.com</span>
+              </a>
+              <button type="button" data-copy-text="utkarshg646@gmail.com"
+                      class="copy-trigger inline-flex items-center gap-1.5 rounded-md border border-[#E0DBD1] bg-[#F6F4EF] px-3.5 py-2.5 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517]">
+                <span>Copy Email</span>
+              </button>
+              <button type="button" data-copy-text="+91-76518-70164"
+                      class="copy-trigger inline-flex items-center gap-1.5 rounded-md border border-[#E0DBD1] bg-[#F6F4EF] px-3.5 py-2.5 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517]">
+                <span>Copy Phone (+91-76518-70164)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="rounded-lg border border-[#E0DBD1] bg-[#F6F4EF] p-5">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4A4E54]">
+                Direct Verification Profiles
+              </div>
+              <div class="mt-3.5 space-y-2.5 font-mono text-xs">
+                <a href="https://utkarshgupta.me" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-between rounded border border-[#E0DBD1] bg-white px-3.5 py-2.5 text-[#141517] transition hover:border-[#C84B31]">
+                  <span>utkarshgupta.me</span>
+                  <span class="text-[#C84B31]">Canonical ↗</span>
+                </a>
+                <a href="https://github.com/utkarshgupta-22" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-between rounded border border-[#E0DBD1] bg-white px-3.5 py-2.5 text-[#141517] transition hover:border-[#141517]">
+                  <span>github.com/utkarshgupta-22</span>
+                  <span class="text-[#4A4E54]">Code ↗</span>
+                </a>
+                <a href="https://linkedin.com/in/utkarsh-gupta-profile" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-between rounded border border-[#E0DBD1] bg-white px-3.5 py-2.5 text-[#141517] transition hover:border-[#141517]">
+                  <span>linkedin.com/in/utkarsh-gupta-profile</span>
+                  <span class="text-[#4A4E54]">Profile ↗</span>
+                </a>
+                <a href="https://leetcode.com/u/utkarshgupta-22" target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-between rounded border border-[#E0DBD1] bg-white px-3.5 py-2.5 text-[#141517] transition hover:border-[#141517]">
+                  <span>leetcode.com/u/utkarshgupta-22</span>
+                  <span class="text-[#1B4332]">500+ DSA ↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colophon Footer -->
+      <footer class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#E0DBD1] pt-6 font-mono text-xs text-[#4A4E54] sm:flex-row">
+        <div>
+          © 2026 Utkarsh Gupta • <span class="text-[#141517] font-semibold">utkarshgupta.me</span>
+        </div>
+        <div>
+          Kanpur &amp; Varanasi, Uttar Pradesh, India • All Credentials Verified
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER TECHNICAL SCHEMATIC DRAWER -->
+  <div id="architecture-drawer" class="drawer-overlay fixed inset-0 z-50 flex justify-end bg-[#141517]/50 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-panel relative h-full w-full max-w-2xl overflow-y-auto border-l border-[#E0DBD1] bg-[#F6F4EF] p-6 shadow-2xl sm:p-10">
+      <div class="flex items-center justify-between border-b border-[#E0DBD1] pb-4">
+        <span id="drawer-index" class="font-mono text-xs font-semibold uppercase tracking-widest text-[#C84B31]"></span>
+        <button id="drawer-close-btn" type="button" aria-label="Close Technical Dossier"
+                class="rounded-md border border-[#E0DBD1] bg-white px-3 py-1.5 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517]">
+          Close [ESC]
+        </button>
+      </div>
+
+      <h3 id="drawer-title" class="mt-5 font-serif text-2xl font-medium leading-snug text-[#141517] sm:text-3xl"></h3>
+      <div id="drawer-highlight" class="mt-2 inline-block rounded bg-[#1B4332]/10 px-3 py-1 font-mono text-xs font-semibold text-[#1B4332]"></div>
+
+      <!-- Interactive ASCII / Block System Schematic -->
+      <div class="mt-6 rounded-lg border border-[#E0DBD1] bg-[#141517] p-4 text-[#F6F4EF]">
+        <div class="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#A3A3A3]">
+          <span>System Pipeline &amp; Execution Flow</span>
+          <span>Architecture Schematic</span>
+        </div>
+        <pre id="drawer-schematic" class="overflow-x-auto font-mono text-xs leading-relaxed text-[#E6E2D8]"></pre>
+      </div>
+
+      <div class="mt-6 space-y-5 text-sm leading-relaxed text-[#4A4E54]">
+        <div class="dossier-card rounded-lg p-5">
+          <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#141517]">01. Problem Statement &amp; Operational Bottleneck</h4>
+          <p id="drawer-problem" class="mt-2"></p>
+        </div>
+
+        <div class="dossier-card rounded-lg p-5">
+          <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#141517]">02. System Architecture &amp; Data Flow</h4>
+          <p id="drawer-architecture" class="mt-2"></p>
+        </div>
+
+        <div class="dossier-card rounded-lg p-5">
+          <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#141517]">03. Deep Engineering &amp; Analytical Methodology</h4>
+          <div id="drawer-depth" class="mt-2 space-y-2"></div>
+        </div>
+
+        <div class="dossier-card rounded-lg p-5">
+          <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#141517]">04. Quantified Outcomes &amp; External Validation</h4>
+          <p id="drawer-outcomes" class="mt-2 font-medium text-[#141517]"></p>
+        </div>
+
+        <div>
+          <h4 class="font-mono text-xs font-semibold uppercase tracking-wider text-[#4A4E54]">Complete Implementation Stack</h4>
+          <div id="drawer-tags" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E0DBD1] pt-5">
+        <a id="drawer-github-link" href="https://github.com/utkarshgupta-22" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-2 rounded-md bg-[#C84B31] px-4 py-2.5 font-mono text-xs font-semibold text-white transition hover:bg-[#b03e26]">
+          <span>Inspect Source on GitHub ↗</span>
+        </a>
+        <button id="drawer-bottom-close" type="button"
+                class="rounded-md border border-[#E0DBD1] bg-white px-4 py-2.5 font-mono text-xs font-medium text-[#141517] transition hover:border-[#141517]">
+          Return to Dossier
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" role="status" aria-live="polite"
+       class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-md border border-[#141517] bg-[#141517] px-4 py-3 font-mono text-xs text-[#F6F4EF] shadow-lg">
+    <span class="text-[#C84B31]">■</span>
+    <span id="toast-text">Copied to clipboard</span>
+  </div>
+
+  <!-- INTERACTIVE APPLICATION LOGIC -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. IN-DEPTH CASE STUDY DATA (5 SYSTEMS)
+      // =========================================================
+      const systemsData = [
+        {
+          id: 'neurobin',
+          index: 'SYSTEM 01 // FLAGSHIP HARDWARE + EDGE AI • PATENTED',
+          title: 'NeuroBin & NeuroBin CircularOS',
+          category: 'hardware-ai',
+          badge: 'Indian Patent Published (2026) • 93.56% Validation Accuracy',
+          summary: 'Autonomous edge-AI smart waste segregation system and circular telemetry platform deploying real-time YOLO & TensorFlow/Keras computer vision on Raspberry Pi with servo-actuated dual-compartment sorting.',
+          problem: 'Unsegregated municipal solid waste contaminates recyclable streams at the point of disposal, crippling downstream circular recovery. Cloud-dependent vision sorters fail in low-connectivity, resource-constrained public bins due to latency, bandwidth overhead, and hardware cost.',
+          architecture: 'End-to-end embedded computer vision pipeline built with Python, TensorFlow, Keras, OpenCV, and YOLO running locally on Raspberry Pi hardware, synchronized via hardware PWM GPIO actuation with high-torque servo mechanisms for automated dual-compartment physical sorting. Extended into NeuroBin CircularOS for circular waste telemetry and diversion tracking.',
+          depthHtml: `
+            <ul class="list-disc space-y-1.5 pl-4 text-xs sm:text-sm">
+              <li><strong>Edge Model Optimization:</strong> Executed custom dataset curation, illumination-invariant image preprocessing, augmentation, transfer learning, and model compression/quantization to meet strict Raspberry Pi memory and real-time frame-rate budgets.</li>
+              <li><strong>Electromechanical Actuation Sync:</strong> Engineered deterministic serial/GPIO state-machine triggers linking bounding-box class confidence thresholds to servo deflection angles, eliminating mechanical jams and false actuations.</li>
+              <li><strong>Field Reliability Engineering:</strong> Iterative hardware-in-the-loop debugging across variable ambient lighting, occlusion angles, and mixed-material edge cases.</li>
+            </ul>
+          `,
+          outcomes: '93.56% validation accuracy on edge hardware; Indian Patent published in Official Patent Office Journal (2026); 1st Prize at IIFM Bhopal Srijan Tech Hackathon; 1st Position at IIM Raipur Shark Tank; Design Award at The Merge Hackathon 2026; IEEE YESIST12 2025 & 2026 Grand Finale Shortlist.',
+          schematic: `[Camera Optical Feed] ──► [OpenCV Frame Preprocess & Resize]
+        │
+        ▼
+[Raspberry Pi Edge Inference: YOLO + TensorFlow/Keras (93.56% Acc)]
+        │
+        ├──► Class: Biodegradable     ──► [GPIO PWM Trigger: Servo Left Gate]
+        └──► Class: Non-Biodegradable ──► [GPIO PWM Trigger: Servo Right Gate]
+                                                 │
+                                                 ▼
+                                 [NeuroBin CircularOS Telemetry Log]`,
+          tags: ['Python', 'TensorFlow', 'Keras', 'OpenCV', 'YOLO', 'Raspberry Pi', 'Edge AI', 'Servo Actuation', 'NeuroBin CircularOS'],
+          github: 'https://github.com/utkarshgupta-22'
+        },
+        {
+          id: 'meetmind',
+          index: 'SYSTEM 02 // GENERATIVE AI & RETRIEVAL PIPELINE',
+          title: 'MeetMind — Generative AI Meeting Intelligence Platform',
+          category: 'genai',
+          badge: 'Audio-to-Insight RAG • Zero-Hallucination Structured Synthesis',
+          summary: 'Modular Generative AI ingestion and semantic retrieval platform combining OpenAI Whisper, LangChain, Mistral AI, and ChromaDB to convert unstructured meeting recordings into verifiable decisions, risks, and action items.',
+          problem: 'Long-form engineering reviews and stakeholder meetings bury critical architectural decisions, risk flags, and owner commitments inside hours of unindexed audio recordings.',
+          architecture: 'Multi-stage asynchronous Python pipeline orchestrating OpenAI Whisper speech-to-text transcription, semantic text chunking, dense vector embedding generation, ChromaDB persistent vector indexing, and Mistral AI Retrieval-Augmented Generation (RAG) workflows.',
+          depthHtml: `
+            <ul class="list-disc space-y-1.5 pl-4 text-xs sm:text-sm">
+              <li><strong>Transcription &amp; Semantic Chunking:</strong> Normalized multi-speaker acoustic transcripts via Whisper and segmented dialogue into context-preserving overlapping chunks indexed in ChromaDB.</li>
+              <li><strong>Grounded RAG &amp; Prompt Engineering:</strong> Designed strict schema-enforced prompt templates with Mistral AI and LangChain to extract structured summaries, decisions, risks, and action items grounded strictly in retrieved transcript chunks.</li>
+              <li><strong>Iterative Validation Loop:</strong> Conducted systematic output validation and retrieval hyperparameter tuning to eliminate context drift and hallucinations on technical terminology.</li>
+            </ul>
+          `,
+          outcomes: 'Delivers sub-second semantic Q&A and deterministic JSON/Markdown executive briefs from raw multi-speaker meeting audio.',
+          schematic: `[Raw Meeting Audio] ──► [OpenAI Whisper ASR Transcription]
+        │
+        ▼
+[Context-Aware Chunker] ──► [Dense Vector Embeddings] ──► [ChromaDB Vector Store]
+                                                                    │
+[User Query / Extraction Schema] ──► [LangChain Retriever] ◄────────┘
+        │
+        ▼
+[Mistral AI Grounded Synthesis] ──► [Decisions • Risks • Action Items + Citations]`,
+          tags: ['Python', 'LangChain', 'Mistral AI', 'OpenAI Whisper', 'ChromaDB', 'RAG', 'Vector Embeddings', 'Prompt Engineering'],
+          github: 'https://github.com/utkarshgupta-22'
+        },
+        {
+          id: 'ali',
+          index: 'SYSTEM 03 // PUBLIC-SCALE DATA ANALYTICS & RISK MODELING',
+          title: 'Aadhaar Lifecycle Intelligence (ALI)',
+          category: 'data-bi',
+          badge: '4 Custom Statistical Risk Indices • Population-Scale EDA',
+          summary: 'Population-scale data analytics and risk modeling framework analyzing Aadhaar enrolment, demographic update, and biometric update datasets to surface regional bottlenecks and operational stress.',
+          problem: 'National citizen identity infrastructure experiences uneven regional enrolment saturation, demographic migration spikes, and mandatory age-cohort biometric update surges that strain regional service centers.',
+          architecture: 'End-to-end Python, Pandas, NumPy, and statistical modeling workflow performing multi-source data cleaning, schema validation, cross-regional aggregation, and composite risk scoring.',
+          depthHtml: `
+            <p class="text-xs sm:text-sm mb-2">Engineered four domain-specific analytical metrics to quantify regional operational stress:</p>
+            <div class="grid gap-2 sm:grid-cols-2 font-mono text-xs">
+              <div class="rounded border border-[#E0DBD1] bg-[#F6F4EF] p-2.5">
+                <span class="font-bold text-[#C84B31]">01. Enrolment Gap Index (EGI)</span>
+                <p class="mt-1 font-sans text-[11px] text-[#4A4E54]">Measures regional unaddressed enrolment deficit relative to demographic baselines.</p>
+              </div>
+              <div class="rounded border border-[#E0DBD1] bg-[#F6F4EF] p-2.5">
+                <span class="font-bold text-[#1B4332]">02. Update Stress Index (USI)</span>
+                <p class="mt-1 font-sans text-[11px] text-[#4A4E54]">Quantifies demographic update throughput pressure against regional processing capacity.</p>
+              </div>
+              <div class="rounded border border-[#E0DBD1] bg-[#F6F4EF] p-2.5">
+                <span class="font-bold text-[#B47B2B]">03. Biometric Transition Pressure (BTP)</span>
+                <p class="mt-1 font-sans text-[11px] text-[#4A4E54]">Models mandatory age-transition biometric re-capture surges across districts.</p>
+              </div>
+              <div class="rounded border border-[#E0DBD1] bg-[#F6F4EF] p-2.5">
+                <span class="font-bold text-[#141517]">04. Composite Aadhaar Risk Score</span>
+                <p class="mt-1 font-sans text-[11px] text-[#4A4E54]">Weighted multi-factor risk synthesis prioritizing high-stress districts for intervention.</p>
+              </div>
+            </div>
+          `,
+          outcomes: 'Translated multi-million-row identity lifecycle logs into ranked district-level risk profiles and actionable resource allocation insights.',
+          schematic: `[Enrolment Logs] + [Demographic Updates] + [Biometric Updates]
+        │
+        ▼
+[Python / Pandas / NumPy Validation, Deduplication & Normalization]
+        │
+        ├──► Enrolment Gap Index (EGI)
+        ├──► Update Stress Index (USI)
+        └──► Biometric Transition Pressure (BTP)
+                    │
+                    ▼
+        [Composite Aadhaar Risk Score] ──► [Regional Prioritization Matrix]`,
+          tags: ['Python', 'Pandas', 'NumPy', 'EDA', 'Statistical Modeling', 'KPI & Risk Index Design', 'Data Validation'],
+          github: 'https://github.com/utkarshgupta-22'
+        },
+        {
+          id: 'taxi-bi',
+          index: 'SYSTEM 04 // ENTERPRISE BUSINESS INTELLIGENCE & DATA MODELING',
+          title: 'Taxi Ride Analytics Dashboard',
+          category: 'data-bi',
+          badge: '148,000+ Bookings Modeled • Star-Schema & DAX KPIs',
+          summary: 'End-to-end operational Business Intelligence solution cleaning, modeling, and visualizing 148,000+ taxi ride bookings across revenue yield, cancellation drivers, fleet utilization, and payment friction.',
+          problem: 'Raw urban mobility booking logs contain anomalous fare records, incomplete trip states, and flat denormalized tables that obscure revenue leakage and driver/customer cancellation root causes.',
+          architecture: 'SQL, Power Query, Microsoft Power BI, DAX, and Advanced Excel pipeline transforming raw operational extracts into a normalized relational star schema driving multi-page executive dashboards.',
+          depthHtml: `
+            <ul class="list-disc space-y-1.5 pl-4 text-xs sm:text-sm">
+              <li><strong>Data Sanitization &amp; Dimensional Modeling:</strong> Cleaned and validated 148K+ records in SQL and Power Query, separating fact trip metrics from vehicle-type, payment-method, time-of-day, and zone dimensions.</li>
+              <li><strong>Custom DAX Measure Engineering:</strong> Authored time-intelligence and conditional DAX measures for net realized revenue, cancellation rate decomposition (driver vs. rider), average trip distance yield, and repeat customer retention.</li>
+              <li><strong>Executive Decision Support:</strong> Surfaced peak-hour supply bottlenecks and vehicle-tier margin differences for operational fleet rebalancing.</li>
+            </ul>
+          `,
+          outcomes: 'Processed 148,000+ operational records into a self-service Power BI decision suite tracking booking volume, net revenue, cancellation root causes, and service quality.',
+          schematic: `[148K+ Raw Booking Records] ──► [SQL & Power Query Sanitization]
+        │
+        ▼
+[Relational Star Schema: Fact_Bookings + Dim_Vehicle / Payment / Time]
+        │
+        ▼
+[DAX Calculated Measures: Yield • Cancellation Decomposition • Retention]
+        │
+        ▼
+[Interactive Power BI Executive Dashboard & KPI Reporting]`,
+          tags: ['SQL', 'Microsoft Power BI', 'Power Query', 'DAX', 'Advanced Excel', 'Dimensional Modeling', 'Data Cleaning'],
+          github: 'https://github.com/utkarshgupta-22'
+        },
+        {
+          id: 'cinematch',
+          index: 'SYSTEM 05 // ML RECOMMENDATION MICROSERVICE & REST API',
+          title: 'CineMatch — Decoupled Recommendation Engine',
+          category: 'genai',
+          badge: 'Sub-Millisecond TF-IDF Vector Inference • FastAPI + TMDB',
+          summary: 'Decoupled REST API recommendation microservice combining TF-IDF & cosine similarity vectorization over structured metadata with SQLite persistence, live TMDB API enrichment, and Streamlit UI.',
+          problem: 'Tightly coupled recommendation scripts suffer from slow cold-start latency, static metadata staleness, and inability to serve multiple downstream client interfaces concurrently.',
+          architecture: 'Python backend built with FastAPI, SQLite, Pandas, NumPy, and Scikit-learn (TF-IDF Vectorizer & Cosine Similarity), enriched via external TMDB REST API integration and paired with a Streamlit frontend.',
+          depthHtml: `
+            <ul class="list-disc space-y-1.5 pl-4 text-xs sm:text-sm">
+              <li><strong>Multi-Attribute Feature Engineering:</strong> Combined genres, cast, crew, keywords, and plot overviews into normalized lexical corpus tokens vectorized via Scikit-learn TF-IDF matrices.</li>
+              <li><strong>Decoupled Microservice Design:</strong> Exposed clean JSON/HTTP REST endpoints via FastAPI backed by SQLite indexing for sub-millisecond similarity lookups, decoupled from the interactive Streamlit presentation tier.</li>
+              <li><strong>Live Metadata Enrichment:</strong> Integrated asynchronous TMDB API calls with graceful error handling to hydrate recommendations with real-time ratings, posters, and release metadata.</li>
+            </ul>
+          `,
+          outcomes: 'Low-latency, explainable content-based recommendation API with clean separation of concerns between ML vector inference, persistence, and client UI.',
+          schematic: `[Structured Movie Metadata] ──► [Pandas/NumPy Feature Soup]
+        │
+        ▼
+[Scikit-learn TF-IDF Matrix + Cosine Similarity Index]
+        │
+        ▼
+[FastAPI REST Service + SQLite] ◄──► [External TMDB API Enrichment]
+        │
+        ▼
+[Streamlit Interactive Discovery Interface]`,
+          tags: ['Python', 'FastAPI', 'SQLite', 'Pandas', 'NumPy', 'Scikit-learn', 'TF-IDF', 'REST APIs', 'Streamlit'],
+          github: 'https://github.com/utkarshgupta-22'
+        }
+      ];
+
+      // =========================================================
+      // 2. COMPLETE HONORS & ARENAS LEDGER (28 VERIFIED ENTRIES)
+      // =========================================================
+      const honorsData = [
+        {
+          title: '1st Prize (Winner) — Srijan Tech Hackathon',
+          org: 'Coalescence ’25 • Indian Institute of Forest Management (IIFM), Bhopal',
+          date: 'Oct 2025',
+          category: 'winners',
+          tierLabel: '1st Prize Winner',
+          detail: 'Emerged as 1st Prize Winner in Srijan Tech Hackathon during IIFM Bhopal’s annual business & climate conclave Coalescence ’25.'
+        },
+        {
+          title: '1st Position (Winner) — Shark Tank Business Pitching',
+          org: 'Mantra (Marketing Club) • Indian Institute of Management (IIM) Raipur',
+          date: 'Jul 2026',
+          category: 'winners',
+          tierLabel: '1st Position Winner',
+          detail: 'Secured First Position in the national business pitching competition organized by Mantra, IIM Raipur.'
+        },
+        {
+          title: '2nd Prize (Runner-Up) — AI Autonomous Smart City Hackathon',
+          org: 'Judged by Engineers from Google, Amazon, Meta, IBM & Deloitte',
+          date: 'Apr–May 2026',
+          category: 'winners',
+          tierLabel: '2nd Prize Runner-Up',
+          detail: 'Awarded 2nd Prize Runner-Up for autonomous urban AI architecture evaluated by industry leaders from Google, Amazon, Meta, IBM, and Deloitte.'
+        },
+        {
+          title: 'Design Award (Hackathon Edition) — The Merge Hackathon 2026',
+          org: 'First Tech Challenge Team "The Merge" • Awarded to NeuroBin',
+          date: '2026',
+          category: 'winners',
+          tierLabel: 'Design Award Winner',
+          detail: 'Honored with the Design Award for NeuroBin’s electromechanical hardware architecture and edge-AI waste sorting design.'
+        },
+        {
+          title: 'Regional Finalist (Top 12 of 1,055+ Teams) — Boeing BUILD 5.0',
+          org: 'T-Hub Hyderabad in partnership with Boeing India',
+          date: 'Jun 2026',
+          category: 'finalists',
+          tierLabel: 'Top 12 / 1,055+',
+          detail: 'Recognized among the Top 12 Startup teams (Team Binnovators) for the Regional Finals of Boeing BUILD 5.0 at T-Hub.'
+        },
+        {
+          title: 'National Finalist — Hult Prize India Nationals 2026',
+          org: 'Hult Prize Foundation • Co-hosted at IIT Bombay',
+          date: '2026',
+          category: 'finalists',
+          tierLabel: 'National Finalist',
+          detail: 'Represented team at the Hult Prize India National Finals with a scalable circular-economy technology venture.'
+        },
+        {
+          title: 'International Finalist — OdiseIA4Good Hackathon 2026',
+          org: 'OdiseIA (Madrid) • OdiseIA4Good Connect Finalist',
+          date: 'Feb 2026',
+          category: 'finalists',
+          tierLabel: 'International Finalist',
+          detail: 'Selected as an International Finalist in the OdiseIA4Good Hackathon (Madrid / Connect modality) for social-impact AI.'
+        },
+        {
+          title: 'Grand Finale Shortlist (2026) — IEEE YESIST12 2026',
+          org: 'IEngage Direct Entry • Selected from 2,000+ Submissions (Jakarta Finale)',
+          date: '2026',
+          category: 'finalists',
+          tierLabel: 'Grand Finale Shortlist',
+          detail: 'Shortlisted among 2,000+ global submissions for NeuroBin CircularOS (ID: IG26P03585) for the Jakarta finale — did not attend on-site finale.'
+        },
+        {
+          title: 'Grand Finale Shortlist (2025) — IEEE YESIST12 2025',
+          org: 'FET100 Track • Selected from 1,000+ Submissions (UKM Malaysia Finale)',
+          date: 'Aug 2025',
+          category: 'finalists',
+          tierLabel: 'Grand Finale Shortlist',
+          detail: 'Shortlisted among 1,000+ global submissions for NeuroBin: Smart Waste Segregator (ID: FET25D20610119) for UKM Malaysia — did not attend on-site finale.'
+        },
+        {
+          title: 'National Finalist — E-Cell IIT Madras E-Summit ’26 Bootcamp',
+          org: 'Entrepreneurship Cell, IIT Madras (Vision to Venture)',
+          date: '2025–2026',
+          category: 'finalists',
+          tierLabel: 'National Finalist',
+          detail: 'Secured Finalist position for NeuroBin in the flagship startup Bootcamp conducted by E-Cell, IIT Madras.'
+        },
+        {
+          title: 'Top 15 / Top 35 National Finalist — CyberShield Hackathon 2025',
+          org: 'Madhya Pradesh Police & State Bank of India (CIIS 2025)',
+          date: '2025',
+          category: 'finalists',
+          tierLabel: 'Top 15–35 / 1,100',
+          detail: 'Recognized among top national teams out of 1,100 competing squads in digital safety & cybersecurity engineering.'
+        },
+        {
+          title: 'Semi-Finalist — The Economic Times (ET) AI Hackathon 2026',
+          org: 'The Economic Times Digital',
+          date: 'May 2026',
+          category: 'finalists',
+          tierLabel: 'Semi-Finalist',
+          detail: 'Emerged as a Semi-Finalist in the nationwide ET-AI Hackathon 2026 for applied generative and intelligent systems.'
+        },
+        {
+          title: 'Millennium Fellow (Class of 2026)',
+          org: 'United Nations Academic Impact & Millennium Campus Network (MCN)',
+          date: '2026',
+          category: 'finalists',
+          tierLabel: 'Global Fellowship',
+          detail: 'Selected global student fellow advancing UN Sustainable Development Goals through measurable sustainability engineering.'
+        },
+        {
+          title: 'Aspire Leaders Program (Cohort 1, 2026)',
+          org: 'Aspire Institute (Founded by Harvard Business School Faculty)',
+          date: '2026',
+          category: 'finalists',
+          tierLabel: 'Selected Fellow',
+          detail: 'Admitted into Cohort 1 of the global Aspire Leaders Program focusing on leadership and community-scale impact.'
+        },
+        {
+          title: 'National Showcase Shortlist — Hack for Social Cause (VBYLD 2026)',
+          org: 'Ministry of Youth Affairs & Sports, Govt. of India & IIT Bombay',
+          date: 'Jan 2026',
+          category: 'showcases',
+          tierLabel: 'Bharat Mandapam',
+          detail: 'Shortlisted across Institutional, State, and National levels for the Youth Tech Challenge 2026 at Bharat Mandapam, New Delhi.'
+        },
+        {
+          title: 'Final Showcase & Jury Evaluation — Build for Bharat',
+          org: 'Student Innovators Challenge • Mera Nivas (Team Bitbuilders)',
+          date: '2026',
+          category: 'showcases',
+          tierLabel: 'Final Jury Showcase',
+          detail: 'Selected for the Final Showcase & Jury Evaluation round representing PSIT Kanpur as Team Bitbuilders.'
+        },
+        {
+          title: 'National Showcase — India Innovates 2026',
+          org: 'Bharat Mandapam, New Delhi • DDUC (University of Delhi) & NSUT',
+          date: 'Mar 2026',
+          category: 'showcases',
+          tierLabel: 'National Showcase',
+          detail: 'Showcased technological innovation at India Innovates 2026 held at Bharat Mandapam, New Delhi.'
+        },
+        {
+          title: 'National Hackathon Showcase — EVOLOTHON 1.0',
+          org: 'Evolotek • Atal Bihari Vajpayee Scientific Convention Center, Lucknow',
+          date: 'Jul 2026',
+          category: 'showcases',
+          tierLabel: 'Team Binnovators',
+          detail: 'Presented Team Binnovators hardware-AI waste segregation prototype at the Lucknow convention showcase.'
+        },
+        {
+          title: 'International Conference Presentation — ICONSDG 2025',
+          org: 'PSIT Kanpur & IEEE Student Branch',
+          date: 'Feb–Mar 2025',
+          category: 'showcases',
+          tierLabel: 'Research Prototype',
+          detail: 'Presented research paper/poster/prototype entitled "AI-Powered Smart Waste Segregator" at ICONSDG 2025.'
+        },
+        {
+          title: 'NeuroHACK — Shaastra 2026',
+          org: 'Indian Institute of Technology (IIT) Madras',
+          date: '2026',
+          category: 'showcases',
+          tierLabel: 'IIT Madras Hackathon',
+          detail: 'Competed in NeuroHACK during Shaastra 2026, the annual technical festival of IIT Madras.'
+        },
+        {
+          title: 'National Road Safety Hackathon 2025',
+          org: 'Indian Institute of Technology (IIT) Madras',
+          date: '2025',
+          category: 'showcases',
+          tierLabel: 'IIT Madras Hackathon',
+          detail: 'Engineered data-driven road safety intelligence solutions in the national challenge organized by IIT Madras.'
+        },
+        {
+          title: 'Startup Pitch Arena — National-Level Competition',
+          org: 'Synergy Club, Dept. of Business Administration, NIT Kurukshetra',
+          date: 'Apr 2026',
+          category: 'showcases',
+          tierLabel: 'NIT Kurukshetra',
+          detail: 'Pitched scalable hardware-AI venture architecture at NIT Kurukshetra’s national Startup Pitch Arena.'
+        },
+        {
+          title: 'Adobe University Hackathon',
+          org: 'Adobe India',
+          date: 'Aug 2026',
+          category: 'showcases',
+          tierLabel: 'Enterprise Hackathon',
+          detail: 'Built intelligent document/workflow engineering solutions in the Adobe University Hackathon.'
+        },
+        {
+          title: 'India AI Impact Buildathon (40,000+ Participants)',
+          org: 'India AI Impact Summit 2026 • HCL GUVI',
+          date: 'Feb 2026',
+          category: 'showcases',
+          tierLabel: 'National Buildathon',
+          detail: 'Participated alongside 40,000+ builders nationwide in AI-led problem solving at India AI Impact Summit 2026.'
+        },
+        {
+          title: 'WFEO Hackathon — World Engineering Day 2026',
+          org: 'World Federation of Engineering Organizations (WFEO)',
+          date: '2026',
+          category: 'showcases',
+          tierLabel: 'Global Engineering',
+          detail: 'Contributed sustainable engineering systems at the global WFEO World Engineering Day Hackathon.'
+        },
+        {
+          title: 'HP Power Lab 2.0 (Round 2 Qualifier)',
+          org: 'Hindustan Petroleum Corporation Ltd. (HPCL) • Team Code Crashers',
+          date: '2026',
+          category: 'showcases',
+          tierLabel: 'Round 2 Qualifier',
+          detail: 'Advanced to Round 2 technical video & architecture evaluation in HPCL’s national energy-tech challenge.'
+        },
+        {
+          title: 'iSafe Hackathon & Hack for Green Bharat',
+          org: 'CyberPeace Foundation & Tech Masters India',
+          date: '2025–2026',
+          category: 'showcases',
+          tierLabel: 'National Hackathons',
+          detail: 'Built digital safety solutions at CyberPeace Summit 2.0 iSafe Hackathon and sustainability tech as Team Binnovators.'
+        },
+        {
+          title: 'All-India Rank 576 — CodeClash 2025 & IIC Regional Meet',
+          org: 'Lets Code Community • MoE’s Innovation Cell (AICTE) & NCFE Hack2skill',
+          date: '2025–2026',
+          category: 'showcases',
+          tierLabel: 'AIR 576 • Algorithms',
+          detail: 'Secured 576th rank in CodeClash 2025 algorithmic battle; participated in MoE IIC Regional Meet (Varanasi) and NCFE Innovate4FinLit.'
+        }
+      ];
+
+      // =========================================================
+      // 3. RENDER CASE STUDIES WITH INTERACTIVE SUB-TABS
+      // =========================================================
+      const systemsContainer = document.getElementById('systems-container');
+      const projFilterBtns = document.querySelectorAll('.proj-filter-btn');
+
+      function renderSystems(filterCategory = 'all') {
+        const list = filterCategory === 'all'
+          ? systemsData
+          : systemsData.filter((s) => s.category === filterCategory);
+
+        systemsContainer.innerHTML = list.map((sys) => {
+          const tagsMarkup = sys.tags.map((tag) =>
+            `<span class="rounded border border-[#E0DBD1] bg-[#F6F4EF] px-2.5 py-1 font-mono text-[11px] text-[#141517]">${tag}</span>`
+          ).join('');
+
+          return `
+            <article class="dossier-card rounded-lg p-6 sm:p-8" data-system-id="${sys.id}">
+              <!-- Top Index & Validation Badge -->
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E0DBD1] pb-4">
+                <span class="font-mono text-xs font-semibold tracking-wider text-[#C84B31]">${sys.index}</span>
+                <span class="rounded bg-[#1B4332]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#1B4332]">${sys.badge}</span>
+              </div>
+
+              <!-- Title & Executive Summary -->
+              <div class="mt-4 flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                <div class="max-w-3xl">
+                  <h3 class="font-serif text-2xl font-medium tracking-tight text-[#141517] sm:text-3xl">
+                    ${sys.title}
+                  </h3>
+                  <p class="mt-2.5 text-sm leading-relaxed text-[#4A4E54] sm:text-[15px]">
+                    ${sys.summary}
+                  </p>
+                </div>
+
+                <div class="shrink-0 no-print">
+                  <button type="button" data-open-drawer="${sys.id}"
+                          class="inline-flex items-center gap-2 rounded-md border border-[#141517] bg-[#141517] px-3.5 py-2 font-mono text-xs font-medium text-[#F6F4EF] transition hover:bg-[#C84B31] hover:border-[#C84B31]">
+                    <span>Full Schematic &amp; Dossier</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Interactive Technical Breakdown Tabs -->
+              <div class="mt-6 border-b border-[#E0DBD1] flex flex-wrap gap-5 font-mono text-xs" role="tablist">
+                <button type="button" class="tab-btn active pb-2.5 text-[#141517]" data-tab-target="${sys.id}-arch">
+                  Architecture &amp; Depth
+                </button>
+                <button type="button" class="tab-btn pb-2.5 text-[#4A4E54] hover:text-[#141517]" data-tab-target="${sys.id}-prob">
+                  Problem &amp; Outcomes
+                </button>
+                <button type="button" class="tab-btn pb-2.5 text-[#4A4E54] hover:text-[#141517]" data-tab-target="${sys.id}-flow">
+                  Pipeline Schematic
+                </button>
+              </div>
+
+              <!-- Tab Panels -->
+              <div class="mt-4">
+                <!-- Panel 1: Architecture & Engineering Depth -->
+                <div id="${sys.id}-arch" class="tab-panel space-y-3 text-sm leading-relaxed text-[#4A4E54]">
+                  <p><strong class="font-semibold text-[#141517]">System Architecture:</strong> ${sys.architecture}</p>
+                  <div class="pt-1 text-[#141517]">${sys.depthHtml}</div>
+                </div>
+
+                <!-- Panel 2: Problem & Quantified Outcomes -->
+                <div id="${sys.id}-prob" class="tab-panel hidden space-y-3 text-sm leading-relaxed text-[#4A4E54]">
+                  <p><strong class="font-semibold text-[#141517]">Operational Bottleneck:</strong> ${sys.problem}</p>
+                  <p><strong class="font-semibold text-[#1B4332]">Quantified Impact &amp; Validation:</strong> ${sys.outcomes}</p>
+                </div>
+
+                <!-- Panel 3: ASCII Execution Pipeline -->
+                <div id="${sys.id}-flow" class="tab-panel hidden">
+                  <div class="rounded-md border border-[#E0DBD1] bg-[#141517] p-4">
+                    <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-[#E6E2D8]">${sys.schematic}</pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer Tech Tags & GitHub Link -->
+              <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E0DBD1] pt-4">
+                <div class="flex flex-wrap gap-1.5">
+                  ${tagsMarkup}
+                </div>
+                <a href="${sys.github}" target="_blank" rel="noopener noreferrer"
+                   class="font-mono text-xs font-semibold text-[#C84B31] hover:underline">
+                  github.com/utkarshgupta-22 ↗
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        // Bind Sub-Tabs inside each card
+        document.querySelectorAll('.tab-btn').forEach((tabBtn) => {
+          tabBtn.addEventListener('click', () => {
+            const card = tabBtn.closest('article');
+            const targetId = tabBtn.getAttribute('data-tab-target');
+
+            card.querySelectorAll('.tab-btn').forEach((b) => {
+              b.classList.remove('active', 'text-[#141517]');
+              b.classList.add('text-[#4A4E54]');
+            });
+            tabBtn.classList.add('active', 'text-[#141517]');
+            tabBtn.classList.remove('text-[#4A4E54]');
+
+            card.querySelectorAll('.tab-panel').forEach((panel) => {
+              panel.classList.add('hidden');
+            });
+            const targetPanel = document.getElementById(targetId);
+            if (targetPanel) targetPanel.classList.remove('hidden');
+          });
+        });
+
+        // Bind Slide-Over Drawer triggers
+        document.querySelectorAll('[data-open-drawer]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openSchematicDrawer(btn.getAttribute('data-open-drawer'));
+          });
+        });
+      }
+
+      projFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          projFilterBtns.forEach((b) => {
+            b.classList.remove('active', 'bg-[#141517]', 'text-[#F6F4EF]');
+            b.classList.add('border', 'border-[#E0DBD1]', 'bg-white', 'text-[#4A4E54]');
+          });
+          btn.classList.add('active', 'bg-[#141517]', 'text-[#F6F4EF]');
+          btn.classList.remove('border', 'border-[#E0DBD1]', 'bg-white', 'text-[#4A4E54]');
+
+          renderSystems(btn.getAttribute('data-proj-cat'));
+        });
+      });
+
+      // =========================================================
+      // 4. RENDER & FILTER HONORS LEDGER (28 ENTRIES)
+      // =========================================================
+      const honorsLedger = document.getElementById('honors-ledger');
+      const honorFilterBtns = document.querySelectorAll('.honor-filter-btn');
+      const honorSearchInput = document.getElementById('honor-search');
+      const honorCountLabel = document.getElementById('honor-count-label');
+
+      let activeHonorCategory = 'all';
+      let activeHonorQuery = '';
+
+      function renderHonorsLedger() {
+        const filtered = honorsData.filter((item) => {
+          const matchesCat = activeHonorCategory === 'all' || item.category === activeHonorCategory;
+          const q = activeHonorQuery.trim().toLowerCase();
+          const matchesQuery = !q ||
+            item.title.toLowerCase().includes(q) ||
+            item.org.toLowerCase().includes(q) ||
+            item.detail.toLowerCase().includes(q) ||
+            item.tierLabel.toLowerCase().includes(q);
+          return matchesCat && matchesQuery;
+        });
+
+        honorCountLabel.textContent = `Showing ${filtered.length} of ${honorsData.length} verified entries`;
+
+        if (filtered.length === 0) {
+          honorsLedger.innerHTML = `
+            <div class="col-span-full rounded-lg border border-[#E0DBD1] bg-white p-8 text-center">
+              <p class="font-serif text-lg text-[#141517]">No matching honors found for "${activeHonorQuery}".</p>
+              <p class="mt-1 font-mono text-xs text-[#4A4E54]">Try searching for IIT, IIM, Boeing, IEEE, Hult, Bharat Mandapam, or UN.</p>
+            </div>
+          `;
+          return;
+        }
+
+        honorsLedger.innerHTML = filtered.map((item) => {
+          let pillStyle = 'border-[#E0DBD1] bg-[#F6F4EF] text-[#141517]';
+          if (item.category === 'winners') {
+            pillStyle = 'border-[#C84B31]/30 bg-[#C84B31]/10 text-[#C84B31] font-semibold';
+          } else if (item.category === 'finalists') {
+            pillStyle = 'border-[#1B4332]/30 bg-[#1B4332]/10 text-[#1B4332] font-semibold';
+          }
+
+          return `
+            <div class="dossier-card flex flex-col justify-between rounded-lg p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="rounded border px-2 py-0.5 font-mono text-[11px] ${pillStyle}">
+                    ${item.tierLabel}
+                  </span>
+                  <span class="font-mono text-[11px] text-[#4A4E54]">${item.date}</span>
+                </div>
+                <h3 class="mt-3 font-serif text-lg font-medium leading-snug text-[#141517]">
+                  ${item.title}
+                </h3>
+                <p class="mt-1 font-mono text-[11px] font-medium text-[#C84B31]">
+                  ${item.org}
+                </p>
+                <p class="mt-2.5 text-xs leading-relaxed text-[#4A4E54]">
+                  ${item.detail}
+                </p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      honorFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          honorFilterBtns.forEach((b) => {
+            b.classList.remove('active', 'bg-[#C84B31]', 'text-white');
+            b.classList.add('border', 'border-[#E0DBD1]', 'bg-white', 'text-[#4A4E54]');
+          });
+          btn.classList.add('active', 'bg-[#C84B31]', 'text-white');
+          btn.classList.remove('border', 'border-[#E0DBD1]', 'bg-white', 'text-[#4A4E54]');
+
+          activeHonorCategory = btn.getAttribute('data-honor-cat');
+          renderHonorsLedger();
+        });
+      });
+
+      honorSearchInput.addEventListener('input', (e) => {
+        activeHonorQuery = e.target.value;
+        renderHonorsLedger();
+      });
+
+      // =========================================================
+      // 5. SLIDE-OVER TECHNICAL SCHEMATIC DRAWER
+      // =========================================================
+      const drawerOverlay = document.getElementById('architecture-drawer');
+      const drawerCloseBtn = document.getElementById('drawer-close-btn');
+      const drawerBottomClose = document.getElementById('drawer-bottom-close');
+
+      function openSchematicDrawer(systemId) {
+        const sys = systemsData.find((s) => s.id === systemId);
+        if (!sys) return;
+
+        document.getElementById('drawer-index').textContent = sys.index;
+        document.getElementById('drawer-title').textContent = sys.title;
+        document.getElementById('drawer-highlight').textContent = sys.badge;
+        document.getElementById('drawer-schematic').textContent = sys.schematic;
+        document.getElementById('drawer-problem').textContent = sys.problem;
+        document.getElementById('drawer-architecture').textContent = sys.architecture;
+        document.getElementById('drawer-depth').innerHTML = sys.depthHtml;
+        document.getElementById('drawer-outcomes').textContent = sys.outcomes;
+        document.getElementById('drawer-github-link').href = sys.github;
+        document.getElementById('drawer-tags').innerHTML = sys.tags.map((t) =>
+          `<span class="rounded border border-[#E0DBD1] bg-white px-2.5 py-1 font-mono text-xs text-[#141517]">${t}</span>`
+        ).join('');
+
+        drawerOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeSchematicDrawer() {
+        drawerOverlay.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      drawerCloseBtn.addEventListener('click', closeSchematicDrawer);
+      drawerBottomClose.addEventListener('click', closeSchematicDrawer);
+      drawerOverlay.addEventListener('click', (e) => {
+        if (e.target === drawerOverlay) closeSchematicDrawer();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawerOverlay.classList.contains('open')) {
+          closeSchematicDrawer();
+        }
+      });
+
+      // =========================================================
+      // 6. CLIPBOARD UTILITIES, PRINT & NAVIGATION
+      // =========================================================
+      const toastBanner = document.getElementById('toast-banner');
+      const toastText = document.getElementById('toast-text');
+      let toastTimer;
+
+      function triggerToast(msg) {
+        toastText.textContent = msg;
+        toastBanner.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('visible');
+        }, 2600);
+      }
+
+      function copyToClipboard(str, confirmationLabel) {
+        const el = document.createElement('textarea');
+        el.value = str;
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.select();
+        try {
+          document.execCommand('copy');
+          triggerToast(confirmationLabel || 'Copied to clipboard');
+        } catch (err) {
+          triggerToast('Press Ctrl+C to copy');
+        }
+        document.body.removeChild(el);
+      }
+
+      document.getElementById('copy-dossier-btn').addEventListener('click', () => {
+        copyToClipboard(
+          'Utkarsh Gupta | AI & Data Systems Engineer | utkarshgupta.me | utkarshg646@gmail.com | +91-76518-70164 | https://github.com/utkarshgupta-22 | https://linkedin.com/in/utkarsh-gupta-profile',
+          'Executive contact summary copied'
+        );
+      });
+
+      document.querySelectorAll('.copy-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-copy-text');
+          copyToClipboard(val, `Copied: ${val}`);
+        });
+      });
+
+      document.getElementById('export-print-btn').addEventListener('click', () => {
+        renderSystems('all');
+        activeHonorCategory = 'all';
+        activeHonorQuery = '';
+        renderHonorsLedger();
+        window.print();
+      });
+
+      // Mobile Menu Toggle
+      const mobileToggle = document.getElementById('mobile-nav-toggle');
+      const mobileMenu = document.getElementById('mobile-nav-menu');
+      mobileToggle.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-link').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // Active Section Scroll Spy
+      const sections = document.querySelectorAll('section[id]');
+      const navItems = document.querySelectorAll('.nav-item');
+
+      window.addEventListener('scroll', () => {
+        let activeId = '';
+        const y = window.pageYOffset;
+        sections.forEach((sec) => {
+          if (y >= sec.offsetTop - 130) {
+            activeId = sec.getAttribute('id');
+          }
+        });
+        navItems.forEach((item) => {
+          item.classList.remove('active');
+          if (item.getAttribute('href') === `#${activeId}`) {
+            item.classList.add('active');
+          }
+        });
+      }, { passive: true });
+
+      // Initial Render
+      renderSystems('all');
+      renderHonorsLedger();
+    })();
+  </script>
+</body>
+</html>
