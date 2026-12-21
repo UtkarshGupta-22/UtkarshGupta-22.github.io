@@ -1,6 +1,6 @@
 'use strict';
 // Replace only this empty value with your GA4 Web stream Measurement ID (G-...).
-const PORTFOLIO_GA4_ID = '';
+const PORTFOLIO_GA4_ID = 'G-LMRPBTXDP9';
 (() => {
   if (!/^G-[A-Z0-9]+$/.test(PORTFOLIO_GA4_ID) || !/^https?:$/.test(location.protocol)) return;
   const id=PORTFOLIO_GA4_ID, key='portfolio_analytics_consent_v1';
