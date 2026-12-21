@@ -67,7 +67,7 @@ function renderProjects(){
  $('#project-grid').innerHTML=items.map(p=>{
  const feature=p.id==='neurobin';
  const card=`<div class="project-info"><div class="project-meta"><span>${p.label}</span><span class="project-category">${p.category}</span></div><h3>${p.name}</h3><div class="project-ownership">${projectEvidence[p.id].ownership}</div><p>${p.desc}</p>${feature?'':`<div class="mini-flow" aria-label="Simplified system pipeline">${p.shortFlow.map(x=>'<span>'+x+'</span>').join('<i></i>')}</div>`}<div class="case-metric"><strong>${p.metric}</strong><span>${p.metricLabel}</span></div><div class="project-card-actions"><button class="case-link" data-open-project="${p.id}" aria-label="Inspect ${p.name} case study">Inspect case study <span aria-hidden="true">+</span></button><a class="project-repo" href="${projectEvidence[p.id].repo}" target="_blank" rel="noopener">Repository</a></div></div>`;
- const visual=feature?`<button type="button" class="prototype-photo" data-photo-group="iconsdg" aria-label="View NeuroBin prototype photograph"><img src="evidence/iconsdg-prototype.webp" alt="Utkarsh with the original smart waste segregator prototype at PSIT" loading="lazy"><span>Original prototype · ICONSDG 2025 <b>View photo</b></span></button>`:'';
+ const visual=feature?`<button type="button" class="prototype-photo" data-photo-group="iconsdg" aria-label="View NeuroBin prototype photograph"><img src="evidence/iconsdg-prototype.webp" srcset="evidence/thumbs/iconsdg-prototype-480.webp 480w, evidence/thumbs/iconsdg-prototype-768.webp 768w, evidence/iconsdg-prototype.webp 1280w" sizes="(max-width: 800px) 90vw, 550px" decoding="async" alt="Utkarsh with the original smart waste segregator prototype at PSIT" loading="lazy"><span>Original prototype · ICONSDG 2025 <b>View photo</b></span></button>`:'';
  return '<article class="project-card '+(feature?'feature':'')+'">'+card+visual+'</article>';
  }).join('');
 }
@@ -93,7 +93,7 @@ function renderDemo(index){
  const e=projectEvidence[openProjectId];if(!e||!e.samples[index])return;currentSample=index;
  const s=e.samples[index];$$('[data-demo-index]').forEach(b=>{let selected=Number(b.dataset.demoIndex)===index;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',selected)});
  $('#demo-result').classList.toggle('has-video',Boolean(s.video));
- $('#demo-result').innerHTML=`${s.video?`<video controls playsinline preload="metadata" poster="${s.poster}" aria-label="NeuroBin ${s.label} prototype test"><source src="${s.video}" type="video/mp4"></video>`:`<div class="demo-mark">${s.mark}</div>`}<div><h4>${s.title}</h4><p>${s.description}</p>${s.link?`<a class="source-link" href="${s.link}" target="_blank" rel="noopener">Open original chart</a>`:''}</div>`;
+ $('#demo-result').innerHTML=`${s.video?`<video controls playsinline preload="metadata" poster="${s.poster}" aria-label="NeuroBin ${s.label} prototype test"><source src="${s.video}" type="video/mp4"><track kind="descriptions" src="${s.video.replace(/\.mp4$/,'.vtt')}" srclang="en" label="Visual description"></video>`:`<div class="demo-mark">${s.mark}</div>`}<div><h4>${s.title}</h4><p>${s.description}</p>${s.link?`<a class="source-link" href="${s.link}" target="_blank" rel="noopener">Open original chart</a>`:''}</div>`;
 }
 function reviewURL(kind,value,anchor){const u=new URL(location.href);u.searchParams.delete('review');u.searchParams.delete('project');u.searchParams.set(kind,value);u.hash=anchor;return u.href}
 function setLens(key){
@@ -150,7 +150,7 @@ $('#honor-search').addEventListener('input',()=>{honorLimit=8;renderHonors()});
 $('#source-filter').addEventListener('change',()=>{honorLimit=8;renderHonors()});
 [projectDialog,briefDialog].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 setStage(0);const initialParams=new URLSearchParams(location.search);const selectedLens=initialParams.get('review');setLens(Object.hasOwn(lenses,selectedLens)?selectedLens:activeLens);renderProjects();renderHonors();renderDomains();const selectedProject=initialParams.get('project');if(projects.some(p=>p.id===selectedProject))openProject(selectedProject);
-const progress=()=>{$('.scroll-progress').style.width=(window.scrollY/Math.max(1,document.documentElement.scrollHeight-window.innerHeight)*100)+'%'};
+const progress=()=>{$('.scroll-progress').style.transform='scaleX('+Math.min(1,Math.max(0,window.scrollY/Math.max(1,document.documentElement.scrollHeight-window.innerHeight)))+')'};
 window.addEventListener('scroll',progress,{passive:true});progress();
 if('IntersectionObserver' in window){
  const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.07});
